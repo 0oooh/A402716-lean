@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the preprint and archived verification files on Zenodo."
+title: "Lean proofs for Extremal and Second-Extremal Values of the Support of an Idempotent Edge Polynomial"
+type: software
+authors:
+  - family-names: Chang
+    given-names: Seohyeon
+repository-code: "https://github.com/0oooh/A402716-lean"
+preferred-citation:
+  type: unpublished
+  title: "Extremal and Second-Extremal Values of the Support of an Idempotent Edge Polynomial"
+  authors:
+    - family-names: Chang
+      given-names: Seohyeon
+  year: 2026
+  date-published: "2026-12-30"
+  version: "1.0.0"
+  doi: "10.5281/zenodo.25793113"
+  url: "https://zenodo.org/records/25793113"
+  notes: "Zenodo preprint with Lean 4 verification files."

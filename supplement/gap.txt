@@ -1,0 +1,8 @@
+n=16 minimum=235 next candidate=248 gap=13
+n=17 minimum=299 next candidate=312 gap=13
+n=18 minimum=363 next candidate=376 gap=13
+n=19 minimum=427 next candidate=487 gap=60
+n=20 minimum=491 next candidate=555 gap=64
+n=21 minimum=619 next candidate=683 gap=64
+n=22 minimum=747 next candidate=811 gap=64
+32 support counts, 1559319 missed-pair bounds. All checks passed.

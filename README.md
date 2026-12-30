@@ -1,32 +1,44 @@
-# Uniqueness of minimizing graphs for OEIS A402716
+# Extremal and Second-Extremal Values of the Support of an Idempotent Edge Polynomial
 
-Seohyeon Chang ([0oooh](https://github.com/0oooh)) · Lean 4.36.0 · [Main theorems](Complete.lean) · [Reproduce](#reproduce)
+[![Zenodo DOI 10.5281/zenodo.25793113](https://zenodo.org/badge/DOI/10.5281/zenodo.25793113.svg)](https://doi.org/10.5281/zenodo.25793113)
+[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-384657)](lean-toolchain)
+[![OEIS A402716](https://img.shields.io/badge/OEIS-A402716-374F42)](https://oeis.org/A402716)
 
-For a connected simple graph on `n` vertices, expand
-`1 − ∏_{uv ∈ E} (1 − xᵤxᵥ)` with integer coefficients and reduce by
-`xᵢ² = xᵢ`. Count the monomials left after collecting like terms.
+**Seohyeon Chang** · [Preprint (PDF)](https://zenodo.org/records/25793113/files/Chang-A402716-v1.pdf) · [Lean proofs](#proof-guide) · [Reproduce](#reproduce) · [Supplement (ZIP)](https://zenodo.org/records/25793113/files/A402716-supplement.zip?download=1)
 
-**For every n ≥ 9, there is exactly one minimizing graph up to isomorphism.**
-Take a clique on ⌊√n⌋ vertices. Attach each remaining vertex to a single
-clique vertex, with the leaf counts at any two centers differing by at most one.
-The threshold is sharp. At eight vertices two nonisomorphic trees both
-attain the minimum of 29. At nine vertices only the triangle with two
-leaves at each vertex attains the minimum of 40.
+For a connected simple graph $G$, how few monomials can a polynomial use to detect whether a set of vertices contains an edge? What is the next possible count?
 
-[Paweł Kwaczyński's OEIS entry](https://oeis.org/A402716) asks about the
-minimum. [Po-Han Shih's preprint](https://oeis.org/A402716/a402716.pdf)
-proves that a balanced clique construction attains it. Page 1 distinguishes
-the question of classifying all minimizers. This project builds on
-[Shih's Lean development](https://github.com/stantheman0128/A402716-minimum-support/tree/2aa27a2c12563542f586da428a8c91a7902968d0),
-pinned as a dependency. Shih's paper and code are © 2026 Po-Han Shih,
-available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The dependency's sources are unmodified and built here with Mathlib 4.36.0.
-The extension was developed with OpenAI Codex. Our contributions are
-licensed under [Apache 2.0](LICENSE). Shih's definitions reproduced in the
-statement file retain their CC BY 4.0 attribution.
-No priority or external peer review is claimed.
+Expand the following polynomial over the integers, collect like terms and count the nonzero monomials.
+
+$$
+1-\prod_{uv\in E(G)}(1-x_u x_v),\qquad x_v^2=x_v.
+$$
+
+The minimum is attained by a clique on $\lfloor\sqrt n\rfloor$ vertices with the remaining vertices distributed as evenly as possible as pendant leaves. For $n\ge 9$ this is the unique minimizer up to isomorphism. At order eight there are three minimizing trees, each with 29 terms.
+
+**The second distinct value** has a four-case formula for $n\ge16$. At $n=19$, adding an edge is cheaper than moving a leaf.
+
+| Graph on 19 vertices | Terms |
+| --- | ---: |
+| Four centers with 3, 4, 4, 4 leaves | 427 |
+| Join the first center to a leaf of another center, keeping the original edge | **487** |
+| Redistribute the leaves to give counts 3, 3, 4, 5 | 491 |
+
+[The Lean proof for 19 vertices](supplement/A402716-gap/SecondValue.lean#L60) shows that no connected graph has a count strictly between 427 and 487.
 
 ## Proof guide
+
+| Result | Scope | Start here |
+| --- | --- | --- |
+| Minimum in closed form | $n\ge1$ | [`minimum_formula`](supplement/A402716-gap/Explicit.lean#L13) |
+| Unique minimizer up to isomorphism | $n\ge9$ | [`unique_extremizer`](Classification.lean#L63) |
+| Three distinct minimizing trees | $n=8$ | [`three_eight`](supplement/A402716-gap/ThreeEight.lean#L16) |
+| Second distinct value | $n\ge16$ | [`second_value`](supplement/A402716-gap/SecondValue.lean#L41) and [`second_masks`](supplement/A402716-gap/SecondValue.lean#L50) |
+| Four cases for the gap | $n\ge16$ | [`target_formula`](supplement/A402716-gap/GapArithmetic.lean#L138) |
+
+The paper gives the proofs of uniqueness at the second value (Corollary 7), the labeled counts (Section 4 and Appendix A) and the completeness of the list at order eight (Appendix A). The table identifies what Lean verifies. See the [extension guide](supplement/A402716-gap/README.md) for the construction and lower-bound arguments.
+
+### The minimum and its equality cases
 
 - [Complete.lean](Complete.lean) collects three conclusions. The minimum in
   the mask formulation is attained by a clique with leaves
@@ -48,8 +60,7 @@ No priority or external peer review is claimed.
 - [Isomorphism.lean](Isomorphism.lean) matches centers with the same leaf
   counts and extends this matching to a graph isomorphism.
 - [Eight.lean](Eight.lean) checks the two trees using explicit masks.
-  Only the independent Python enumeration asserts that there are exactly
-  three minimizing classes at order eight.
+  [ThreeEight.lean](supplement/A402716-gap/ThreeEight.lean) adds the third tree.
 
 ## Matching the Formal Conjectures statement
 
@@ -71,18 +82,34 @@ Imports and surrounding text have been adapted for this standalone project.
 
 ## Reproduce
 
-With Git, Bash and [elan](https://github.com/leanprover/elan) installed,
-run the following commands with network access for the dependencies.
+Install [elan](https://github.com/leanprover/elan), Git, Bash and Python 3.10 or later. Use a full clone so the base revision cited in the paper is available. The initial build downloads the pinned dependencies.
 
 ```sh
 git clone https://github.com/0oooh/A402716-lean.git
 cd A402716-lean
-lake exe cache get
-bash verify.sh
+git worktree add --detach ../A402716-base 2edc6e9da9360de3adec50e1ec4f59e7284f3288
+(cd ../A402716-base && lake exe cache get && bash verify.sh)
+bash supplement/A402716-gap/verify.sh "$PWD/../A402716-base"
 ```
 
-The script builds the project and checks the axiom reports for the main
-results. The underlying Lean commands are
+The extension checks that its base is a clean checkout at [`2edc6e9`](https://github.com/0oooh/A402716-lean/tree/2edc6e9da9360de3adec50e1ec4f59e7284f3288). The separate worktree keeps that revision intact while the extension remains available in the main checkout. The two scripts check eight principal axiom reports and [28 additional reports](supplement/A402716-gap/axioms.log), respectively.
+
+### Independent finite checks
+
+From the same repository root, run
+
+```sh
+python3 supplement/check_eight.py
+python3 supplement/check_gap.py
+```
+
+The [first check](supplement/check_eight.py) enumerates all 11,117 connected isomorphism classes at order eight. The [second check](supplement/check_gap.py) compares candidate costs with the gap formula through order 50,000. See [the archived instructions](supplement/README.md) for expected outputs.
+
+### Base project only
+
+To build only the original results on the current branch, run `lake exe cache get` and `bash verify.sh` at the repository root.
+
+The underlying Lean commands are
 
 ```sh
 lake build
@@ -138,6 +165,24 @@ enumeration. The Lean proof does not use the enumeration.
 | Minimum | 0 | 1 | 3 | 5 | 9 | 13 | 21 | 29 |
 | Minimizing isomorphism classes | 1 | 1 | 1 | 1 | 2 | 2 | 4 | 3 |
 
-For eight vertices, two adjacent centers with three leaves each and a star
-with three of its four edges subdivided once have different degree sequences.
-[Eight.lean](Eight.lean) proves that both are minimizers.
+## Citation and credits
+
+Seohyeon Chang (2026). *Extremal and Second-Extremal Values of the Support of an Idempotent Edge Polynomial*. Preprint and supplement, v1.0.0. Zenodo. [doi:10.5281/zenodo.25793113](https://doi.org/10.5281/zenodo.25793113).
+
+[Paweł Kwaczyński's OEIS entry](https://oeis.org/A402716) asks about the
+minimum. [Po-Han Shih's preprint](https://oeis.org/A402716/a402716.pdf)
+proves that a balanced clique construction attains it. Page 1 distinguishes
+the question of classifying all minimizers. This project builds on
+[Shih's Lean development](https://github.com/stantheman0128/A402716-minimum-support/tree/2aa27a2c12563542f586da428a8c91a7902968d0),
+pinned as a dependency. Shih's paper and code are © 2026 Po-Han Shih,
+available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The dependency's sources are unmodified and built here with Mathlib 4.36.0.
+The original project contributions are licensed under [Apache 2.0](LICENSE). Shih's definitions reproduced in the
+statement file retain their CC BY 4.0 attribution.
+
+The [supplement](supplement/) is an unchanged copy of the files in the
+[Zenodo deposit](https://doi.org/10.5281/zenodo.25793113), distributed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the
+[extension credits](supplement/A402716-gap/README.md#credits) for adapted arguments.
+The paper describes the use of OpenAI Codex for the mathematical arguments,
+formal proofs, computational checks and manuscript preparation.
