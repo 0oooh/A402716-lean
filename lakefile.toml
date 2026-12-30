@@ -8,4 +8,8 @@ rev = "2aa27a2c12563542f586da428a8c91a7902968d0"
 
 [[lean_lib]]
 name = "Classification"
-roots = ["Optimal", "GraphMinimum", "Exclusive", "Clique", "Private", "Isomorphism", "Classification"]
+roots = [
+  "Optimal", "GraphMinimum", "Exclusive", "Clique", "Private", "Isomorphism", "Classification",
+  "MaskDefs", "MaskDecode", "MaskOrder", "MaskGraphs", "MaskSum", "MaskCount", "MaskMinimum",
+  "Eight", "Complete"
+]

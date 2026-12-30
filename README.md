@@ -7,6 +7,8 @@ For a connected simple graph on `n` vertices, expand
 **For every n ≥ 9, there is exactly one minimizing graph up to isomorphism.**
 Take a clique on ⌊√n⌋ vertices. Attach each remaining vertex to a single
 clique vertex, with the leaf counts at any two centers differing by at most one.
+The threshold is sharp. Two nonisomorphic minimizing trees on eight vertices
+give a certified counterexample to eventual uniqueness starting any earlier.
 
 [Paweł Kwaczyński's OEIS entry](https://oeis.org/A402716) asks about the
 minimum. [Po-Han Shih's preprint](https://oeis.org/A402716/a402716.pdf)
@@ -20,6 +22,11 @@ No priority or external peer review is claimed.
 
 ## Proof guide
 
+- [Complete.lean](Complete.lean) collects three conclusions. The minimum in
+  the mask formulation is attained by a clique with leaves
+  (`OeisA402716.clique_with_leaves`), its value is `cost n n.sqrt`
+  (`OeisA402716.exact_value`), and the least order from which uniqueness
+  always holds is nine (`CliqueMinimum.sharp_threshold`).
 - [Classification.lean](Classification.lean) defines optimality by comparison
   with every connected graph of the same order. `classify` gives the structure.
   `unique_extremizer` proves existence and uniqueness up to isomorphism.
@@ -34,6 +41,27 @@ No priority or external peer review is claimed.
   when a neighbor is shared. Equality then forces the balanced leaf counts.
 - [Isomorphism.lean](Isomorphism.lean) matches centers with the same leaf
   counts and extends this matching to a graph isomorphism.
+- [Eight.lean](Eight.lean) checks the two trees using explicit masks.
+  Only the independent Python enumeration asserts that there are exactly
+  three minimizing classes at order eight.
+
+## Matching the Formal Conjectures statement
+
+[MaskDefs.lean](MaskDefs.lean) includes four definitions from
+[Formal Conjectures, OEIS 402716](https://github.com/google-deepmind/formal-conjectures/blob/afa871bc41c37d66121cea679f4e2c3553ac5e7a/FormalConjectures/OEIS/402716.lean).
+These definitions and the target statement are © 2026 The Formal Conjectures
+Authors, under the [Apache License 2.0](LICENSE-FormalConjectures).
+Imports and surrounding text have been adapted for this standalone project.
+
+1. [MaskDecode.lean](MaskDecode.lean) identifies masks with subsets and
+   proves that subtracting the selected neighbors removes exactly those vertices.
+2. [MaskOrder.lean](MaskOrder.lean) encodes every connected graph.
+   [MaskGraphs.lean](MaskGraphs.lean) proves that every listed graph is connected.
+3. [MaskSum.lean](MaskSum.lean) proves the alternating-sum recurrence.
+   [MaskCount.lean](MaskCount.lean) equates both support counts.
+4. [MaskMinimum.lean](MaskMinimum.lean) identifies the two sets of attainable
+   values and transfers Shih's theorem to the fold over masks. The proof of
+   this minimum is independent of the uniqueness theorem.
 
 ## Reproduce
 
@@ -47,6 +75,25 @@ lake env lean -DwarningAsError=true Audit.lean
 
 [Audit.lean](Audit.lean) prints the definitions, statements and axiom reports.
 The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+### Optional check against the submitted file on Lean 4.36.0
+
+The standalone proof above uses Lean 4.34.0. To check the exact statement in
+[the PR commit](https://github.com/0oooh/formal-conjectures/commit/6d2404ec3b6b3d0d9fa4d4ac3561815594a50684),
+prepare a separate checkout of that commit with its Lean dependencies and
+`FormalConjecturesUtil` built. With Bash, Python 3, Git and elan, run
+
+```sh
+bash compat/check.sh /path/to/formal-conjectures
+```
+
+The script recompiles Shih's pinned sources and the mask proof in a fresh
+directory under `.lake`. It uses a separate namespace for the local copies of
+the four definitions. It then reads the PR file from Git, adds one import and
+replaces the proof hole with [the transfer proof](compat/replacement.txt).
+The transfer establishes equality of the two recursive enumerators and
+alternating sums by induction. The script prints the diff and checks the
+axioms of the original declaration. It leaves the submitted file unchanged.
 
 ## Small orders
 

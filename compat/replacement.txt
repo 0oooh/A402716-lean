@@ -1,0 +1,19 @@
+  have hg : graphs = MaskCopy.graphs := by
+    funext k
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [graphs, MaskCopy.graphs, ih]
+  have hs : alternating = MaskCopy.alternating := by
+    funext g
+    induction g with
+    | nil => rfl
+    | cons e g ih =>
+      obtain ⟨b, m⟩ := e
+      funext s
+      rw [alternating, MaskCopy.alternating, ih]
+  have ht : terms = MaskCopy.terms := by
+    funext k g
+    rw [terms, MaskCopy.terms, hs]
+  have ha : a n = MaskCopy.a n := by rw [a, MaskCopy.a, hg, ht]
+  rw [ha]
+  exact MaskBridge.solved n hn

@@ -1,4 +1,4 @@
-import Classification
+import Complete
 
 open CliqueMinimum
 #print Extremal
@@ -27,3 +27,14 @@ example : cost 16 (Nat.sqrt 16) = 235 := by
 example : cost 17 (Nat.sqrt 17) = 299 := by
   rw [← (Nat.eq_sqrt (a := 4) (n := 17)).mpr (by decide)]
   decide +kernel
+
+#check CliqueMinimum.eight
+#check OeisA402716.clique_with_leaves
+#print axioms MaskBridge.Rep.diff
+#print axioms MaskBridge.Rep.count
+#print axioms MaskBridge.candidates
+#print axioms OeisA402716.clique_with_leaves
+#print axioms OeisA402716.exact_value
+#print axioms CliqueMinimum.eight
+#check CliqueMinimum.sharp_threshold
+#print axioms CliqueMinimum.sharp_threshold
