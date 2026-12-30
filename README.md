@@ -1,5 +1,7 @@
 # Uniqueness of minimizing graphs for OEIS A402716
 
+Seohyeon Chang ([0oooh](https://github.com/0oooh)) · Lean 4.34.0 · [Main theorems](Complete.lean) · [Reproduce](#reproduce)
+
 For a connected simple graph on `n` vertices, expand
 `1 − ∏_{uv ∈ E} (1 − xᵤxᵥ)` with integer coefficients and reduce by
 `xᵢ² = xᵢ`. Count the monomials left after collecting like terms.
@@ -7,8 +9,9 @@ For a connected simple graph on `n` vertices, expand
 **For every n ≥ 9, there is exactly one minimizing graph up to isomorphism.**
 Take a clique on ⌊√n⌋ vertices. Attach each remaining vertex to a single
 clique vertex, with the leaf counts at any two centers differing by at most one.
-The threshold is sharp. Two nonisomorphic minimizing trees on eight vertices
-give a certified counterexample to eventual uniqueness starting any earlier.
+The threshold is sharp. At eight vertices two nonisomorphic trees both
+attain the minimum of 29. At nine vertices only the triangle with two
+leaves at each vertex attains the minimum of 40.
 
 [Paweł Kwaczyński's OEIS entry](https://oeis.org/A402716) asks about the
 minimum. [Po-Han Shih's preprint](https://oeis.org/A402716/a402716.pdf)
@@ -65,8 +68,17 @@ Imports and surrounding text have been adapted for this standalone project.
 
 ## Reproduce
 
-With Git and elan installed, run from this directory with network access for
-dependencies. The toolchain is Lean 4.34.0.
+With Git, Bash and [elan](https://github.com/leanprover/elan) installed,
+run the following commands with network access for the dependencies.
+
+```sh
+git clone https://github.com/0oooh/A402716-lean.git
+cd A402716-lean
+bash verify.sh
+```
+
+The script builds the project and checks the axiom reports for the main
+results. The underlying Lean commands are
 
 ```sh
 lake build
@@ -78,7 +90,9 @@ The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Optional check against the submitted file on Lean 4.36.0
 
-The standalone proof above uses Lean 4.34.0. To check the exact statement in
+First complete the standalone build above. It supplies the pinned
+`graph_bound` source files used by the compatibility check.
+To check the exact statement in
 [the PR commit](https://github.com/0oooh/formal-conjectures/commit/6d2404ec3b6b3d0d9fa4d4ac3561815594a50684),
 prepare a separate checkout of that commit with its Lean dependencies and
 `FormalConjecturesUtil` built. With Bash, Python 3, Git and elan, run
@@ -106,6 +120,5 @@ enumeration. The Lean proof does not use the enumeration.
 | Minimizing isomorphism classes | 1 | 1 | 1 | 1 | 2 | 2 | 4 | 3 |
 
 For eight vertices, two adjacent centers with three leaves each and a star
-with three of its four edges subdivided once both give 29 terms. They have
-different degree sequences. For nine vertices, the only minimizer is a
-triangle with two leaves per vertex, giving 40 terms.
+with three of its four edges subdivided once have different degree sequences.
+[Eight.lean](Eight.lean) proves that both are minimizers.
