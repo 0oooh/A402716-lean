@@ -1,0 +1,11 @@
+name = "clique_minimum"
+defaultTargets = ["Classification"]
+
+[[require]]
+name = "graph_bound"
+git = "https://github.com/stantheman0128/A402716-minimum-support.git"
+rev = "2aa27a2c12563542f586da428a8c91a7902968d0"
+
+[[lean_lib]]
+name = "Classification"
+roots = ["Optimal", "GraphMinimum", "Exclusive", "Clique", "Private", "Isomorphism", "Classification"]
