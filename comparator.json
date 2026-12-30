@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA402716.clique_with_leaves",
+    "OeisA402716.graph_minimum",
+    "OeisA402716.exact_value",
+    "CliqueMinimum.classify",
+    "CliqueMinimum.eight",
+    "CliqueMinimum.sharp_threshold"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

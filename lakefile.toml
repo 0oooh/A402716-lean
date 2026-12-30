@@ -1,10 +1,15 @@
 name = "clique_minimum"
-defaultTargets = ["Classification"]
+defaultTargets = ["Classification", "Solution"]
 
 [[require]]
 name = "graph_bound"
 git = "https://github.com/stantheman0128/A402716-minimum-support.git"
 rev = "2aa27a2c12563542f586da428a8c91a7902968d0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Classification"
@@ -13,3 +18,9 @@ roots = [
   "MaskDefs", "MaskDecode", "MaskOrder", "MaskGraphs", "MaskSum", "MaskCount", "MaskMinimum",
   "Eight", "Complete"
 ]
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"

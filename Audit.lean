@@ -1,4 +1,8 @@
-import Complete
+module
+
+import Solution
+
+/-! Inspect graph definitions and the axioms of all main results. -/
 
 open CliqueMinimum
 #print Extremal
@@ -38,3 +42,4 @@ example : cost 17 (Nat.sqrt 17) = 299 := by
 #print axioms CliqueMinimum.eight
 #check CliqueMinimum.sharp_threshold
 #print axioms CliqueMinimum.sharp_threshold
+#print axioms OeisA402716.graph_minimum

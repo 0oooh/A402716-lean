@@ -1,6 +1,6 @@
 # Uniqueness of minimizing graphs for OEIS A402716
 
-Seohyeon Chang ([0oooh](https://github.com/0oooh)) · Lean 4.34.0 · [Main theorems](Complete.lean) · [Reproduce](#reproduce)
+Seohyeon Chang ([0oooh](https://github.com/0oooh)) · Lean 4.36.0 · [Main theorems](Complete.lean) · [Reproduce](#reproduce)
 
 For a connected simple graph on `n` vertices, expand
 `1 − ∏_{uv ∈ E} (1 − xᵤxᵥ)` with integer coefficients and reduce by
@@ -20,7 +20,10 @@ the question of classifying all minimizers. This project builds on
 [Shih's Lean development](https://github.com/stantheman0128/A402716-minimum-support/tree/2aa27a2c12563542f586da428a8c91a7902968d0),
 pinned as a dependency. Shih's paper and code are © 2026 Po-Han Shih,
 available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The dependency is unmodified. The extension was developed with OpenAI Codex.
+The dependency's sources are unmodified and built here with Mathlib 4.36.0.
+The extension was developed with OpenAI Codex. Our contributions are
+licensed under [Apache 2.0](LICENSE). Shih's definitions reproduced in the
+statement file retain their CC BY 4.0 attribution.
 No priority or external peer review is claimed.
 
 ## Proof guide
@@ -53,7 +56,7 @@ No priority or external peer review is claimed.
 [MaskDefs.lean](MaskDefs.lean) includes four definitions from
 [Formal Conjectures, OEIS 402716](https://github.com/google-deepmind/formal-conjectures/blob/afa871bc41c37d66121cea679f4e2c3553ac5e7a/FormalConjectures/OEIS/402716.lean).
 These definitions and the target statement are © 2026 The Formal Conjectures
-Authors, under the [Apache License 2.0](LICENSE-FormalConjectures).
+Authors, under the [Apache License 2.0](LICENSE).
 Imports and surrounding text have been adapted for this standalone project.
 
 1. [MaskDecode.lean](MaskDecode.lean) identifies masks with subsets and
@@ -74,6 +77,7 @@ run the following commands with network access for the dependencies.
 ```sh
 git clone https://github.com/0oooh/A402716-lean.git
 cd A402716-lean
+lake exe cache get
 bash verify.sh
 ```
 
@@ -87,6 +91,21 @@ lake env lean -DwarningAsError=true Audit.lean
 
 [Audit.lean](Audit.lean) prints the definitions, statements and axiom reports.
 The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+### Checking the six statements
+
+[Challenge.lean](Challenge.lean) states the six results with only Mathlib
+imports. Each statement has a deliberate `sorry` for Comparator.
+[Solution.lean](Solution.lean) supplies all six proofs without importing
+the challenge. Its `OeisA402716.graph_minimum` identifies the mask output
+with the least support size of a connected graph for every positive order.
+The proof development has no placeholders.
+
+Run `lake build Challenge Solution` to build both sides separately.
+The [Palomar preflight](.github/workflows/palomar.yml) uses
+[comparator.json](comparator.json) to compare their statements and check
+the proofs. [formalization.yaml](formalization.yaml) records the sources,
+scope and use of AI.
 
 ### Optional check against the submitted file on Lean 4.36.0
 

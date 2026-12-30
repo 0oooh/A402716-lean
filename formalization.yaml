@@ -1,0 +1,129 @@
+version: "v0.4"
+
+project:
+  name: "Uniqueness of minimizing graphs for OEIS A402716"
+  description: >-
+    For a connected simple graph on n vertices, count the nonzero monomials
+    in the integer polynomial 1 − ∏_{uv ∈ E} (1 − xᵤxᵥ) after imposing xᵢ² = xᵢ.
+    We transfer Po-Han Shih's minimum theorem to the bit mask enumeration
+    in Formal Conjectures. For every n ≥ 1 a clique on ⌊√n⌋ vertices with the
+    remaining vertices attached as leaves as evenly as possible attains the
+    minimum. We prove that every minimizer has this form for n ≥ 9 and is
+    unique up to isomorphism. Two nonisomorphic minimizers at n = 8 show
+    that nine is the sharp threshold for eventual uniqueness.
+  authors: ["Seohyeon Chang"]
+  responsible_maintainers: ["Seohyeon Chang"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C35"]
+
+sources:
+  - title: "OEIS A402716"
+    authors: ["Paweł Kwaczyński"]
+    id: "https://oeis.org/A402716"
+    type: other
+    relationship: formalizes
+    note: "The sequence and the proposed clique construction motivate the minimum problem."
+  - title: "Minimum support of an idempotent edge polynomial"
+    authors: ["Po-Han Shih"]
+    id: "https://doi.org/10.5281/zenodo.25430573"
+    location: "https://oeis.org/A402716/a402716.pdf"
+    type: paper
+    relationship: adapts
+    note: >-
+      Shih gives the minimum over connected graphs. We use this result
+      and strengthen the equality analysis to classify minimizers from order nine.
+    license: "CC-BY-4.0"
+
+related_formalizations:
+  - id: "https://github.com/stantheman0128/A402716-minimum-support/tree/2aa27a2c12563542f586da428a8c91a7902968d0"
+    relationship: builds-on
+    note: >-
+      We import Shih's graph_bound proofs and definitions as a pinned dependency,
+      using Mathlib 4.36.0. The challenge restates the relevant graph definitions.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/afa871bc41c37d66121cea679f4e2c3553ac5e7a/FormalConjectures/OEIS/402716.lean"
+    relationship: adapts
+    note: >-
+      We retain the four mask definitions and the clique_with_leaves statement.
+      A proof relating the two representations supplies the missing argument.
+
+status:
+  scope: >-
+    Both minimum formulations and the explicit value hold for every positive order.
+    Classification holds for n ≥ 9. At order eight we prove nonuniqueness.
+    The Python counts of all isomorphism classes through order eight are
+    independent checks outside the Lean proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Codex agents investigated sources, developed the mathematical arguments,
+        wrote and debugged Lean proofs, checked small examples with Python,
+        prepared metadata and ran verification.
+      prompting_notes: >-
+        The human directed the project, requested a Lean proof and a separate
+        investigation of uniqueness, and approved the authorship and licensing.
+  notes: >-
+    Seohyeon Chang directed the work and is responsible for the repository.
+    The mathematical development and implementation involved substantial AI work.
+    Shih's earlier development documents its own AI assistance.
+
+fidelity:
+  divergences: >-
+    The minimum statement keeps the Formal Conjectures mask enumeration and
+    domain. The explicit optimizer, classification and sharpness results extend
+    the minimum theorem. No full classification below order nine is claimed.
+
+review:
+  status: self-assessed
+  notes: >-
+    We checked axiom reports, replayed the statements with Comparator, and
+    tested the proof against the original Formal Conjectures declaration.
+    No external peer review or independent human proof audit is claimed.
+
+alignment:
+  namespace: "OeisA402716, CliqueMinimum"
+  statements:
+    - source: "Formal Conjectures OEIS 402716"
+      lean: OeisA402716.clique_with_leaves
+      module: Complete
+      status: proved
+      note: "The mask answer is the least cost over all clique sizes and leaf distributions."
+    - source: "Shih's graph minimum and the Formal Conjectures mask count"
+      lean: OeisA402716.graph_minimum
+      module: Solution
+      status: proved
+      note: "The same number is the least support size over connected graphs."
+    - source: "Optimization of the balanced cost"
+      lean: OeisA402716.exact_value
+      module: Complete
+      status: proved
+      note: "The integer square root gives an optimal center count."
+    - source: "Equality case of the graph minimum"
+      lean: CliqueMinimum.classify
+      module: Classification
+      status: proved
+      note: "Every minimizer of order at least nine has the stated balanced shape."
+    - source: "Sharpness example"
+      lean: CliqueMinimum.eight
+      module: Eight
+      status: proved
+      note: "At least two distinct isomorphism classes minimize at order eight."
+    - source: "Eventual uniqueness"
+      lean: CliqueMinimum.sharp_threshold
+      module: Complete
+      status: proved
+      note: "Nine is the least threshold for uniqueness up to isomorphism."
+
+acknowledgements: >-
+  Paweł Kwaczyński for the sequence, Po-Han Shih for the minimum theorem and
+  its Lean formalization, the Formal Conjectures authors for the mask statement,
+  and the Lean and Mathlib communities for the underlying libraries.
